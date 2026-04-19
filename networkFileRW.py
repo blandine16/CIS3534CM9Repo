@@ -1,20 +1,22 @@
 #!/usr/bin/env python3
-#networkFileRW.py
-#Pamela Brauda
-#Thursday, March 3, 2022
-#Update routers and switches;
-#read equipment from a file, write updates & errors to file
-
-##---->>>> Use a try/except clause to import the JSON module
+# Blandine Perry
+# CIS3534C GPA 9
+# Updated the GPA 8 starter file to read router and switch data from files,
+# validate IP address changes, write updated devices to a JSON file,
+# and write invalid IP attempts to a JSON file.
 
 
+try:
+    import json
+except ImportError:
+    print("Error: json module could not be imported.")
+    raise
 
-##---->>>> Create file constants for the file names; file constants can be reused
-##         There are 2 files to read this program: equip_r.txt and equip_s.txt
-##         There are 2 files to write in this program: updated.txt and errors.txt
-      
-
-
+# File constants
+ROUTER_FILE = "equip_r.txt"
+SWITCH_FILE = "equip_s.txt"
+UPDATED_FILE = "updated.txt"
+INVALID_FILE = "invalid.txt"
 
 
 #prompt constants
@@ -44,7 +46,6 @@ def getValidIP(invalidIPCount, invalidIPAddresses):
     while not validIP:
         ipAddress = input(NEW_IP)
         octets = ipAddress.split('.')
-        #print("octets", octets)
         for byte in octets:
             byte = int(byte)
             if byte < 0 or byte > 255:
@@ -53,26 +54,19 @@ def getValidIP(invalidIPCount, invalidIPAddresses):
                 print(SORRY)
                 break
         else:
-            #validIP = True
-                return ipAddress, invalidIPCount
-                #don't need to return invalidIPAddresses list - it's an object
+            return ipAddress, invalidIPCount
+
         
 def main():
 
-    ##---->>>> open files here
+    # Open and read router file
+    with open(ROUTER_FILE, 'r') as rFile:
+        routers = json.load(rFile)
 
 
-
-    
-    #dictionaries
-    ##---->>>> read the routers and addresses into the router dictionary
-
-    routers = {}
-
-
-    ##---->>>> read the switches and addresses into the switches dictionary
-
-    switches = {}
+    # Open and read switch file
+    with open(SWITCH_FILE, 'r') as rFile:
+        switches = json.load(rFile)
 
 
     #the updated dictionary holds the device name and new ip address
@@ -106,20 +100,16 @@ def main():
             break
         
         #function call to get valid IP address
-        #python lets you return two or more values at one time
         ipAddress, invalidIPCount = getValidIP(invalidIPCount, invalidIPAddresses)
   
         #update device
         if 'r' in device:
-            #modify the value associated with the key
             routers[device] = ipAddress 
-            #print("routers", routers)
             
         else:
             switches[device] = ipAddress
 
         devicesUpdatedCount += 1
-        #add the device and ipAddress to the dictionary
         updated[device] = ipAddress
 
         print(device, "was updated; the new IP address is", ipAddress)
@@ -130,17 +120,18 @@ def main():
     print()
     print("Number of devices updated:", devicesUpdatedCount)
 
-    ##---->>>> write the updated equipment dictionary to a file
-
-    
+    #write updated dictionary to file
+    with open(UPDATED_FILE, 'w') as uFile:
+        json.dump(updated, uFile)
     print("Updated equipment written to file 'updated.txt'")
     print()
     print("\nNumber of invalid addresses attempted:", invalidIPCount)
 
-    ##---->>>> write the list of invalid addresses to a file
-    
+    ## Write invalid IP addresses to a file
+    with open(INVALID_FILE, 'w') as eFile:
+        json.dump(invalidIPAddresses, eFile)
 
-    print("List of invalid addresses written to file 'errors.txt'")
+    print("List of invalid addresses written to file 'invalid.txt'")
 
 #top-level scope check
 if __name__ == "__main__":
